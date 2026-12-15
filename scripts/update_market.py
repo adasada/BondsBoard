@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """获取中国货币网国债和国开债收盘收益率并更新静态站点数据"""
 
 from __future__ import annotations

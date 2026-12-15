@@ -9,10 +9,9 @@
 - GitHub 部署：需要仓库管理权限；本地同步代码时还需安装 Git。
 - 项目使用 Python 标准库与原生 HTML/CSS/JavaScript，无须安装 npm 或 pip 依赖，也没有构建步骤。
 
-本文命令使用 Windows PowerShell，项目路径为 `D:\SourcesV2\BondsBoard`。先检查 Python：
+在项目根目录（包含 `index.html` 的文件夹）打开 Windows PowerShell。下文命令均从这个目录运行。先检查 Python 版本：
 
 ```powershell
-Set-Location -LiteralPath 'D:\SourcesV2\BondsBoard'
 python --version
 ```
 
@@ -25,7 +24,6 @@ python --version
 在 PowerShell 中运行：
 
 ```powershell
-Set-Location -LiteralPath 'D:\SourcesV2\BondsBoard'
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
@@ -105,10 +103,9 @@ python -m http.server 8001 --bind 127.0.0.1
 
 ## 4. 本地手动更新行情
 
-保持网页服务运行，**另开一个 PowerShell 窗口**，执行：
+保持网页服务运行，**在项目根目录另开一个 PowerShell 窗口**，执行：
 
 ```powershell
-Set-Location -LiteralPath 'D:\SourcesV2\BondsBoard'
 python scripts/update_market.py
 $LASTEXITCODE
 ```
@@ -174,7 +171,6 @@ Get-Content -LiteralPath '.\public\data\market.json' -Raw -Encoding UTF8 |
 如果使用 GitHub 定时采集，远端 JSON 的变化不会自动出现在本机目录中。确认本地修改已保存或妥善提交后，可同步：
 
 ```powershell
-Set-Location -LiteralPath 'D:\SourcesV2\BondsBoard'
 git status
 git pull --ff-only origin main
 ```
@@ -186,7 +182,6 @@ git pull --ff-only origin main
 如果只在本机查看，使用第 2 节的启动命令即可。需要手机访问时，先停止原服务，再在服务终端运行：
 
 ```powershell
-Set-Location -LiteralPath 'D:\SourcesV2\BondsBoard'
 python -m http.server 8000 --bind 0.0.0.0
 ```
 
@@ -205,7 +200,7 @@ ipconfig
 | 现象 | 排查与处理 |
 | --- | --- |
 | `python` 无法识别，或版本过旧 | 安装符合要求的 Python 并重新打开终端，或检查 `py -3 --version` |
-| 启动后显示目录列表或 404 | 确认当前目录为 `D:\SourcesV2\BondsBoard`，其中存在 `index.html` 与 `public/data/market.json` |
+| 启动后显示目录列表或 404 | 确认启动服务的目录中有 `index.html` 与 `public/data/market.json` |
 | 页面无法访问 | 核对地址与实际端口，检查服务终端是否仍在运行；局域网访问还需检查网卡地址和防火墙 |
 | 停止后页面还有内容 | 浏览器保留了已渲染内容；以端口监听检查结果为准 |
 | 数据一直没变 | 对比行情日期与检查时间，检查采集日志；本地确认是否运行脚本或拉取了远端数据，线上确认是否完成发布 |
@@ -222,14 +217,14 @@ ipconfig
 
 ```powershell
 $marketBackupPath = Join-Path $env:TEMP ('BondsBoard-market-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.json')
-Copy-Item -LiteralPath 'D:\SourcesV2\BondsBoard\public\data\market.json' -Destination $marketBackupPath
+Copy-Item -LiteralPath '.\public\data\market.json' -Destination $marketBackupPath
 $marketBackupPath
 ```
 
 记下输出的备份路径。需要恢复时，在同一 PowerShell 会话中运行以下命令；如果已换窗口，先把 `$marketBackupPath` 设为之前记录的完整备份路径。恢复会覆盖当前行情文件，完成后刷新网页，还原的是备份时的数据。
 
 ```powershell
-Copy-Item -LiteralPath $marketBackupPath -Destination 'D:\SourcesV2\BondsBoard\public\data\market.json'
+Copy-Item -LiteralPath $marketBackupPath -Destination '.\public\data\market.json'
 ```
 
 如果需要补齐近 90 个自然日的数据，在备份后将行情 JSON 中的 `bootstrapComplete` 改为 `false`，保存，再运行 `python scripts/update_market.py`。脚本会重新回填该窗口并在成功后自动标记为 `true`。此操作会覆盖窗口内的行情值，且不能恢复 90 天窗口之前的数据。
