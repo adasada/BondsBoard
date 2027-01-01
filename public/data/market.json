@@ -9,7 +9,7 @@
   "status": "stale",
   "message": "数据源尚未发布当日曲线，展示最近交易日收盘数据。",
   "latestDate": "2026-12-31",
-  "checkedAt": "2027-01-01T03:39:35+08:00",
+  "checkedAt": "2027-01-02T03:36:42+08:00",
   "bootstrapComplete": true,
   "history": [
     {
